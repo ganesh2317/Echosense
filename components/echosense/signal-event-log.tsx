@@ -64,11 +64,13 @@ export default function SignalEventLog({ emitters, alerts, isEmconActive }: Sign
 
     // Add emitter detection events
     for (const em of emitters) {
+      const freqStr = typeof em.freq === 'number' ? em.freq.toFixed(1) : '???'
+      const confStr = typeof em.classification_confidence === 'number' ? (em.classification_confidence * 100).toFixed(0) : '??'
       if (em.type === 'hostile') {
         items.push({
           ts: now - Math.random() * 8000,
           icon: PROFILE_ICON[em.profile] || '▲',
-          text: `HOSTILE ${em.name} detected @ ${em.freq.toFixed(1)}MHz — ${em.modulation} — threat ${em.threat_score}%`,
+          text: `HOSTILE ${em.name || 'UNKNOWN'} detected @ ${freqStr}MHz — ${em.modulation || 'N/A'} — threat ${em.threat_score ?? 0}%`,
           color: '#ff2020',
           priority: 3,
         })
@@ -76,7 +78,7 @@ export default function SignalEventLog({ emitters, alerts, isEmconActive }: Sign
         items.push({
           ts: now - Math.random() * 12000,
           icon: PROFILE_ICON[em.profile] || '◇',
-          text: `UNKNOWN ${em.name} @ ${em.freq.toFixed(1)}MHz — analyzing ${em.modulation}`,
+          text: `UNKNOWN ${em.name || 'EMITTER'} @ ${freqStr}MHz — analyzing ${em.modulation || 'N/A'}`,
           color: '#ffcc00',
           priority: 2,
         })
@@ -84,7 +86,7 @@ export default function SignalEventLog({ emitters, alerts, isEmconActive }: Sign
         items.push({
           ts: now - Math.random() * 15000,
           icon: '⚡',
-          text: `ANOMALY on ${em.name} @ ${em.freq.toFixed(1)}MHz — confidence ${(em.classification_confidence * 100).toFixed(0)}%`,
+          text: `ANOMALY on ${em.name || 'EMITTER'} @ ${freqStr}MHz — confidence ${confStr}%`,
           color: '#ff6600',
           priority: 2,
         })
