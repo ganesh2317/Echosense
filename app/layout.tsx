@@ -10,8 +10,15 @@ const jetbrains = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'EchoSense // RF-TACTICAL v2.4',
-  description: 'Battlefield Communication Analyzer — Real-time RF spectrum analysis, threat detection & EMCON management.',
+  title: 'EchoSense // RF-Tactical v3.0.0',
+  description: 'ML-powered RF battlefield signal intelligence platform. Real-time spectrum analysis, threat detection, and SIGINT visualization.',
+  keywords: ['RF analysis', 'signal intelligence', 'SIGINT', 'machine learning', 'threat detection', 'cybersecurity'],
+  authors: [{ name: 'Rashi Technologies' }],
+  openGraph: {
+    title: 'EchoSense // RF-Tactical v3.0.0',
+    description: 'Real-time RF spectrum analysis with ML-powered threat detection',
+    type: 'website',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

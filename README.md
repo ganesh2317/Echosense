@@ -17,6 +17,22 @@
 
 ---
 
+## Live Demo
+
+> **Frontend**: [https://echosense.vercel.app](https://echosense.vercel.app)  
+> **Backend API**: [https://echosense-api.railway.app](https://echosense-api.railway.app)  
+> **API Docs**: [https://echosense-api.railway.app/docs](https://echosense-api.railway.app/docs)
+
+> **Judges**: Press `J` after load for the guided walkthrough. Press `D` for the full 90-second auto-demo.
+
+---
+
+## Quick Setup
+
+See [SETUP.md](./SETUP.md) for Docker and manual setup instructions.
+
+---
+
 ## Overview
 
 **EchoSense** is a full-stack signal intelligence (SIGINT) platform that simulates real-time RF battlefield communication analysis. It combines **machine learning modulation classification**, **behavioral threat detection**, and **tactical visualization** into a unified command dashboard with **21 real-time panels** and **18 API endpoints**.
@@ -296,7 +312,7 @@ Press **D** or click **Auto-Demo** to run a 90-second guided demonstration:
 ## Project Structure
 
 ```
-echosense-final-v2/
+echosense/
   app/
     page.tsx              # Main dashboard (state, WebSocket, layout)
     layout.tsx            # Root layout + metadata
@@ -343,5 +359,5 @@ echosense-final-v2/
 ---
 
 <p align="center">
-  <sub>EchoSense // RF-TACTICAL v3.0.0 // Built for Hackathon 2025</sub>
+  <sub>EchoSense // RF-TACTICAL v3.0.0 // Built for Hackathon 2026</sub>
 </p>

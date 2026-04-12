@@ -1,6 +1,9 @@
 {
-  "name": "my-project",
-  "version": "0.1.0",
+  "name": "echosense-rf-tactical",
+  "version": "3.0.0",
+  "description": "ML-powered RF battlefield signal intelligence platform with real-time threat detection and tactical visualization",
+  "author": "Rashi Technologies",
+  "keywords": ["rf", "signal-intelligence", "machine-learning", "cybersecurity", "hackathon", "fastapi", "nextjs"],
   "private": true,
   "scripts": {
     "dev": "next dev",

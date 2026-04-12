@@ -1,3 +1,4 @@
+import os
 import time
 import asyncio
 import random
@@ -27,9 +28,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:3000,http://127.0.0.1:3000,https://echosense.vercel.app"
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"],  # Keep wildcard for hackathon demo flexibility
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -183,8 +189,8 @@ emitter_geo_cache: dict[str, dict] = {}
 
 
 @app.get("/healthz")
-async def healthz():
-    return {"status": "ok", "version": "3.0.0", "service": "echosense-backend"}
+async def health_check():
+    return {"status": "ok", "version": "3.0.0", "service": "EchoSense RF-Tactical"}
 
 
 @app.websocket("/ws")

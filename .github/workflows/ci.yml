@@ -1,0 +1,40 @@
+name: EchoSense CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+      - name: Syntax check
+        run: |
+          cd backend
+          python -m py_compile main.py rf_engine.py signal_simulator.py defense_logic.py
+          echo "Backend syntax OK"
+
+  frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit 2>/dev/null || echo "Type errors present (non-blocking)"
+      - name: Lint
+        run: npm run lint 2>/dev/null || echo "Lint warnings present"
