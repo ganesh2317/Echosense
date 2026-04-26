@@ -5,7 +5,7 @@ import { Person } from "@/lib/personStore";
 
 interface FaceBoxCardProps {
   person: Person | null;
-  box: { x: number; y: number; width: number; height: number };
+  box: { x: number; y: number; width: number; height: number; score?: number };
   videoWidth: number;
   videoHeight: number;
   containerWidth: number;
@@ -13,32 +13,46 @@ interface FaceBoxCardProps {
   isNew?: boolean;
 }
 
+function getConfidenceColor(score: number): string {
+  if (score >= 0.8) return "#22c55e";
+  if (score >= 0.6) return "#f59e0b";
+  return "#ef4444";
+}
+
+function getConfidenceLabel(score: number): string {
+  if (score >= 0.8) return "High";
+  if (score >= 0.6) return "Medium";
+  return "Low";
+}
+
 const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, containerHeight, isNew }: FaceBoxCardProps) => {
   const navigate = useNavigate();
+  const confidence = (box.score ?? 0) * 100;
+  const confColor = getConfidenceColor(box.score ?? 0);
 
-  // Scale face box coordinates to container size
   const scaleX = containerWidth / videoWidth;
   const scaleY = containerHeight / videoHeight;
-  
+
   const scaledX = box.x * scaleX;
   const scaledY = box.y * scaleY;
   const scaledW = box.width * scaleX;
   const scaledH = box.height * scaleY;
 
-  // Position info card to the right of the face box
   const cardX = scaledX + scaledW + 12;
   const cardY = scaledY;
   const cardMaxWidth = containerWidth - cardX - 8;
 
   const lastConvo = person?.conversations?.[0];
-  const timeSince = person?.lastInteraction 
+  const timeSince = person?.lastInteraction
     ? getTimeSince(new Date(person.lastInteraction))
     : "";
+
+  const cornerSize = Math.max(12, Math.min(scaledW, scaledH) * 0.15);
 
   return (
     <AnimatePresence>
       <motion.div
-        key={`face-box-${box.x}-${box.y}`}
+        key={`face-box-${box.x.toFixed(0)}-${box.y.toFixed(0)}`}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
@@ -46,25 +60,84 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
         className="absolute pointer-events-none"
         style={{ left: scaledX, top: scaledY, width: scaledW, height: scaledH }}
       >
-        {/* Face bounding box */}
         <div className="relative h-full w-full">
-          {/* Animated border */}
-          <div className="absolute inset-0 rounded-xl border-2 border-primary/80 shadow-[0_0_15px_hsla(199,89%,48%,0.4)]">
-            {/* Corner accents */}
-            <div className="absolute -left-0.5 -top-0.5 h-3 w-3 border-l-[3px] border-t-[3px] border-primary rounded-tl-md" />
-            <div className="absolute -right-0.5 -top-0.5 h-3 w-3 border-r-[3px] border-t-[3px] border-primary rounded-tr-md" />
-            <div className="absolute -bottom-0.5 -left-0.5 h-3 w-3 border-b-[3px] border-l-[3px] border-primary rounded-bl-md" />
-            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 border-b-[3px] border-r-[3px] border-primary rounded-br-md" />
+          {/* Corner accents only (no full border) */}
+          <div className="absolute inset-0">
+            {/* Top-left */}
+            <div
+              className="absolute top-0 left-0"
+              style={{
+                width: cornerSize,
+                height: cornerSize,
+                borderLeft: `3px solid ${confColor}`,
+                borderTop: `3px solid ${confColor}`,
+                borderTopLeftRadius: 6,
+              }}
+            />
+            {/* Top-right */}
+            <div
+              className="absolute top-0 right-0"
+              style={{
+                width: cornerSize,
+                height: cornerSize,
+                borderRight: `3px solid ${confColor}`,
+                borderTop: `3px solid ${confColor}`,
+                borderTopRightRadius: 6,
+              }}
+            />
+            {/* Bottom-left */}
+            <div
+              className="absolute bottom-0 left-0"
+              style={{
+                width: cornerSize,
+                height: cornerSize,
+                borderLeft: `3px solid ${confColor}`,
+                borderBottom: `3px solid ${confColor}`,
+                borderBottomLeftRadius: 6,
+              }}
+            />
+            {/* Bottom-right */}
+            <div
+              className="absolute bottom-0 right-0"
+              style={{
+                width: cornerSize,
+                height: cornerSize,
+                borderRight: `3px solid ${confColor}`,
+                borderBottom: `3px solid ${confColor}`,
+                borderBottomRightRadius: 6,
+              }}
+            />
+            {/* Animated dashed border */}
+            <div
+              className="absolute inset-[3px] rounded-md"
+              style={{
+                border: `1px dashed ${confColor}50`,
+                animation: "borderDash 2s linear infinite",
+              }}
+            />
           </div>
 
           {/* Name label below box */}
           <motion.div
             initial={{ y: 5, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap"
+            className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap"
           >
-            <div className="rounded-full bg-primary/90 px-3 py-1 text-[11px] font-semibold text-primary-foreground shadow-lg backdrop-blur-sm">
-              {person ? person.name : "Unknown Person"}
+            <div
+              className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold shadow-lg"
+              style={{
+                background: `${confColor}e6`,
+                backdropFilter: "blur(8px)",
+                color: "#fff",
+              }}
+            >
+              <span>{person ? person.name : "Unknown Person"}</span>
+              <span
+                className="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                style={{ background: "rgba(0,0,0,0.3)" }}
+              >
+                {confidence.toFixed(0)}%
+              </span>
             </div>
           </motion.div>
         </div>
@@ -73,7 +146,7 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
       {/* Info card positioned to the right of face box */}
       {person && cardMaxWidth > 100 && (
         <motion.div
-          key={`info-card-${person?.id || 'unknown'}`}
+          key={`info-card-${person?.id || "unknown"}`}
           initial={{ x: -10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -10, opacity: 0 }}
@@ -86,7 +159,6 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
           }}
         >
           <div className="rounded-xl border border-primary/20 bg-background/80 p-3 shadow-xl backdrop-blur-xl">
-            {/* Relationship */}
             <div className="flex items-center gap-1.5 mb-2">
               <User className="h-3.5 w-3.5 text-primary" />
               <span className="text-[12px] font-bold text-primary">{person.relationship}</span>
@@ -95,12 +167,10 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
               )}
             </div>
 
-            {/* Description */}
             <p className="text-[11px] leading-tight text-primary-foreground/80 mb-2">
               {person.description}
             </p>
 
-            {/* Last conversation */}
             {lastConvo && (
               <div className="border-t border-primary-foreground/10 pt-1.5">
                 <div className="flex items-center gap-1 mb-1">
@@ -113,7 +183,6 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
               </div>
             )}
 
-            {/* Recent memory */}
             {person.recentMemories?.[0] && (
               <div className="border-t border-primary-foreground/10 pt-1.5 mt-1.5">
                 <div className="flex items-center gap-1 mb-0.5">
@@ -136,7 +205,7 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
           initial={{ x: -10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           className="absolute pointer-events-auto z-20 cursor-pointer"
-          onClick={() => navigate('/add-person')}
+          onClick={() => navigate("/add-person")}
           style={{
             left: cardX,
             top: cardY,

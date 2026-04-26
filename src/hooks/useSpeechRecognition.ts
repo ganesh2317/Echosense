@@ -1,17 +1,37 @@
-import { useRef, useState } from 'react';
+import { useRef, useState } from "react";
 
 const SpeechRecognitionAPI =
-  (window as any).SpeechRecognition ||
-  (window as any).webkitSpeechRecognition;
+  (window as unknown as { SpeechRecognition?: new () => SpeechRecognition; webkitSpeechRecognition?: new () => SpeechRecognition })
+    .SpeechRecognition ||
+  (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognition })
+    .webkitSpeechRecognition;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _recognition: any = null;
 
+export interface TranscriptLine {
+  id: number;
+  timestamp: string;
+  speaker: string;
+  text: string;
+}
+
+function getCurrentTimestamp(): string {
+  return new Date().toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+}
+
 export function useSpeechRecognition(recognizedName: string) {
-  const [lines, setLines] = useState<{id:number,speaker:string,text:string}[]>([]);
-  const [interim, setInterim] = useState('');
+  const [lines, setLines] = useState<TranscriptLine[]>([]);
+  const [interim, setInterim] = useState("");
   const [isListening, setIsListening] = useState(false);
-  
-  const linesRef = useRef<{id:number,speaker:string,text:string}[]>([]);
+  const [conversationStartTime, setConversationStartTime] = useState<number | null>(null);
+
+  const linesRef = useRef<TranscriptLine[]>([]);
   const isRunningRef = useRef(false);
   const nameRef = useRef(recognizedName);
   nameRef.current = recognizedName;
@@ -21,18 +41,16 @@ export function useSpeechRecognition(recognizedName: string) {
       _recognition = new SpeechRecognitionAPI();
       _recognition.continuous = true;
       _recognition.interimResults = true;
-      _recognition.lang = 'en-IN';
+      _recognition.lang = "en-IN";
       _recognition.maxAlternatives = 1;
-      _recognition.serviceURI = undefined;
 
       _recognition.onstart = () => {};
 
-      // Audio capture events successfully normalized
-
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       _recognition.onresult = (event: any) => {
-        let interimTranscript = '';
-        let finalTranscript = '';
-        
+        let interimTranscript = "";
+        let finalTranscript = "";
+
         for (let i = 0; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
@@ -41,35 +59,35 @@ export function useSpeechRecognition(recognizedName: string) {
             interimTranscript += transcript;
           }
         }
-        
+
         if (interimTranscript) {
           setInterim(interimTranscript);
         }
-        
+
         if (finalTranscript.trim()) {
           const last = linesRef.current;
-          const prevSpeaker = last.length > 0 
-            ? last[last.length - 1].speaker 
-            : nameRef.current;
-          const speaker = prevSpeaker === 'You' ? nameRef.current : 'You';
-          const entry = { 
-            id: Date.now(), 
-            speaker, 
-            text: finalTranscript.trim() 
+          const prevSpeaker =
+            last.length > 0 ? last[last.length - 1].speaker : nameRef.current;
+          const speaker = prevSpeaker === "You" ? nameRef.current : "You";
+          const entry: TranscriptLine = {
+            id: Date.now(),
+            timestamp: getCurrentTimestamp(),
+            speaker,
+            text: finalTranscript.trim(),
           };
           linesRef.current = [...linesRef.current, entry];
           setLines([...linesRef.current]);
-          setInterim('');
+          setInterim("");
         }
       };
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       _recognition.onerror = (event: any) => {
-        console.error('[ERROR]', event.error);
-        if (event.error === 'aborted' || event.error === 'no-speech') {
-          return; // ignore, onend will restart
+        if (event.error === "aborted" || event.error === "no-speech") {
+          return;
         }
-        if (event.error === 'not-allowed') {
-          alert('Microphone blocked. Please allow microphone access.');
+        if (event.error === "not-allowed") {
+          alert("Microphone permission denied");
           isRunningRef.current = false;
           setIsListening(false);
         }
@@ -78,7 +96,11 @@ export function useSpeechRecognition(recognizedName: string) {
       _recognition.onend = () => {
         if (isRunningRef.current) {
           setTimeout(() => {
-            try { _recognition.start(); } catch(e) {}
+            try {
+              _recognition.start();
+            } catch {
+              // ignore restart errors
+            }
           }, 300);
         }
       };
@@ -89,28 +111,34 @@ export function useSpeechRecognition(recognizedName: string) {
   const start = async () => {
     linesRef.current = [];
     setLines([]);
-    setInterim('');
+    setInterim("");
     isRunningRef.current = true;
     setIsListening(true);
+    setConversationStartTime(Date.now());
     const rec = getRecognition();
     if (!rec) {
-      alert('Speech Recognition not supported. Use Chrome or Edge.');
+      alert("Speech Recognition not supported. Use Chrome or Edge.");
       return;
     }
     try {
       rec.start();
-    } catch(e) {
-      console.log('[START ERROR]', e);
+    } catch {
+      // ignore start errors
     }
   };
 
   const stop = () => {
     isRunningRef.current = false;
     setIsListening(false);
-    setInterim('');
-    try { _recognition?.stop(); } catch(e) {}
+    setInterim("");
+    setConversationStartTime(null);
+    try {
+      _recognition?.stop();
+    } catch {
+      // ignore stop errors
+    }
     return linesRef.current;
   };
 
-  return { lines, interim, isListening, start, stop };
+  return { lines, interim, isListening, conversationStartTime, start, stop };
 }

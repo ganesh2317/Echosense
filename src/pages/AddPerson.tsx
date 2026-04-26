@@ -411,14 +411,15 @@ const AddPerson = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1 text-muted-foreground uppercase tracking-wide">Caregiver Email</label>
+                  <label className="block text-xs font-semibold mb-1 text-muted-foreground uppercase tracking-wide">Contact Email (for safety alerts)</label>
                   <input 
                     type="email" 
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     required
+                    pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
                     className="w-full bg-background/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                    placeholder="e.g. ganesh@example.com"
+                    placeholder="example@gmail.com"
                   />
                 </div>
                 <div>

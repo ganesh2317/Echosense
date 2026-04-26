@@ -229,3 +229,40 @@
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes borderDash {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes patientPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 12px hsl(199 89% 48% / 0.4); }
+  50% { transform: scale(1.1); box-shadow: 0 0 20px hsl(199 89% 48% / 0.6); }
+}
+
+@keyframes pulseAlert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Toast positioning */
+[data-sonner-toaster] {
+  --offset: 80px !important;
+}
+
+/* Scrollbar styling */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+/* Safe zone pulsing border */
+@keyframes safeZonePulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.5; }
+}
