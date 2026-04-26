@@ -1,79 +1,120 @@
 import { motion } from "framer-motion";
-import { Mic, MicOff, Captions } from "lucide-react";
+import { TranscriptLine } from "@/hooks/useSpeechRecognition";
 
 interface SubtitleOverlayProps {
-  transcript: string;
-  interimTranscript: string;
+  lines: TranscriptLine[];
+  interim: string;
   isListening: boolean;
-  onToggle: () => void;
 }
 
-const SubtitleOverlay = ({ transcript, interimTranscript, isListening, onToggle }: SubtitleOverlayProps) => {
-  // Show last ~120 chars of transcript + interim
-  const displayText = (() => {
-    const full = transcript.trim();
-    const lastChunk = full.length > 120 ? "..." + full.slice(-120) : full;
-    return lastChunk + (interimTranscript ? " " + interimTranscript : "");
-  })();
+const SubtitleOverlay = ({ lines, interim, isListening }: SubtitleOverlayProps) => {
+  if (!isListening && lines.length === 0) return null;
+
+  const visibleLines = lines.slice(-6);
 
   return (
-    <>
-      {/* Mic toggle button */}
-      <motion.button
-        onClick={onToggle}
-        whileTap={{ scale: 0.9 }}
-        className={`absolute top-4 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors ${
-          isListening 
-            ? "bg-destructive/80 text-destructive-foreground" 
-            : "bg-foreground/30 text-primary-foreground/70"
-        }`}
-      >
-        {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-      </motion.button>
+    <div
+      style={{
+        position: "absolute",
+        bottom: "80px",
+        left: 0,
+        right: 0,
+        height: "35%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-end",
+        zIndex: 50,
+        pointerEvents: "none",
+        padding: "0 12px",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, overflowY: "hidden" }}>
+        {visibleLines.map((line) => (
+          <motion.div
+            key={line.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            style={{
+              background: "rgba(0,0,0,0.6)",
+              borderRadius: 8,
+              padding: "6px 12px",
+              marginBottom: 4,
+              fontSize: 15,
+              lineHeight: 1.5,
+              maxWidth: "90%",
+              wordWrap: "break-word",
+            }}
+          >
+            <span
+              style={{
+                color: "rgba(255,255,255,0.5)",
+                fontSize: 12,
+                marginRight: 8,
+                fontFamily: "monospace",
+              }}
+            >
+              [{line.timestamp}]
+            </span>
+            <span
+              style={{
+                fontWeight: 700,
+                color: line.speaker === "You" ? "#a78bfa" : "#38bdf8",
+                marginRight: 8,
+              }}
+            >
+              {line.speaker}:
+            </span>
+            <span style={{ color: "#ffffff" }}>{line.text}</span>
+          </motion.div>
+        ))}
 
-      {/* Subtitle bar at bottom */}
-      {displayText.trim() && (
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="absolute bottom-4 left-4 right-4 z-20"
-        >
-          <div className="flex items-start gap-2 rounded-xl bg-foreground/70 px-4 py-3 backdrop-blur-xl">
-            <Captions className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-            <p className="text-[12px] leading-relaxed text-primary-foreground/90 font-medium">
-              {displayText}
-              {isListening && (
-                <motion.span
-                  animate={{ opacity: [1, 0] }}
-                  transition={{ repeat: Infinity, duration: 0.8 }}
-                  className="ml-0.5 text-primary"
-                >
-                  |
-                </motion.span>
-              )}
-            </p>
+        {interim && (
+          <div
+            style={{
+              background: "rgba(0,0,0,0.4)",
+              borderRadius: 8,
+              padding: "6px 12px",
+              fontSize: 15,
+              lineHeight: 1.5,
+              maxWidth: "90%",
+              fontStyle: "italic",
+              color: "#999",
+            }}
+          >
+            <span style={{ color: "#a78bfa", fontWeight: 700, marginRight: 8 }}>
+              You:
+            </span>
+            {interim}...
           </div>
-        </motion.div>
-      )}
+        )}
+      </div>
 
-      {/* Listening indicator */}
-      {isListening && !displayText.trim() && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="absolute bottom-4 left-4 z-20"
+      {isListening && lines.length === 0 && !interim && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "8px 12px",
+          }}
         >
-          <div className="flex items-center gap-2 rounded-full bg-foreground/50 px-3 py-1.5 backdrop-blur-md">
-            <motion.div
-              animate={{ scale: [1, 1.3, 1] }}
-              transition={{ repeat: Infinity, duration: 1.5 }}
-              className="h-2 w-2 rounded-full bg-destructive"
-            />
-            <span className="text-[10px] text-primary-foreground/70">Listening...</span>
-          </div>
-        </motion.div>
+          <motion.div
+            animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
+            transition={{ repeat: Infinity, duration: 1.5 }}
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: "#22c55e",
+            }}
+          />
+          <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 12 }}>
+            Listening...
+          </span>
+        </div>
       )}
-    </>
+    </div>
   );
 };
 

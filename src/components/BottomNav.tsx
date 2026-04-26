@@ -18,18 +18,20 @@ const BottomNav = () => {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-0">
       <div className="relative w-full max-w-md">
-        {/* Adds a slight glow behind the nav bar */}
         <div className="absolute inset-x-0 bottom-0 h-24 bg-primary/5 blur-2xl" />
         <nav className="glass-nav relative mx-auto flex items-end justify-between px-6 pb-6 pt-4 rounded-t-[2.5rem] border-b-0">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
-              <button
+              <motion.button
                 key={item.path}
                 onClick={() => navigate(item.path)}
+                whileTap={{ scale: 0.9 }}
                 className={cn(
                   "relative flex flex-col items-center gap-1.5 rounded-2xl p-2 transition-all duration-300",
-                  isActive ? "text-primary -translate-y-2 scale-110" : "text-muted-foreground hover:-translate-y-1 hover:text-foreground/80"
+                  isActive
+                    ? "text-primary -translate-y-2 scale-110"
+                    : "text-muted-foreground hover:-translate-y-1 hover:text-foreground/80"
                 )}
               >
                 {isActive && (
@@ -39,18 +41,31 @@ const BottomNav = () => {
                     transition={{ type: "spring", stiffness: 300, damping: 25 }}
                   />
                 )}
-                <item.icon className={cn("relative z-10 h-6 w-6 transition-all", isActive ? "drop-shadow-[0_0_8px_rgba(14,165,233,0.5)]" : "")} strokeWidth={isActive ? 2.5 : 2} />
-                <span className={cn("relative z-10 text-[10px] font-semibold tracking-wide transition-all", isActive ? "opacity-100" : "opacity-70")}>
+                <item.icon
+                  className={cn(
+                    "relative z-10 h-6 w-6 transition-all",
+                    isActive
+                      ? "drop-shadow-[0_0_8px_rgba(14,165,233,0.5)]"
+                      : ""
+                  )}
+                  strokeWidth={isActive ? 2.5 : 2}
+                />
+                <span
+                  className={cn(
+                    "relative z-10 text-[10px] font-semibold tracking-wide transition-all",
+                    isActive ? "opacity-100" : "opacity-70"
+                  )}
+                >
                   {item.label}
                 </span>
-                
+
                 {isActive && (
-                   <motion.div 
-                     layoutId="navIndicatorDot"
-                     className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-primary shadow-[0_0_8px_rgba(14,165,233,0.8)]"
-                   />
+                  <motion.div
+                    layoutId="navIndicatorDot"
+                    className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-primary shadow-[0_0_8px_rgba(14,165,233,0.8)]"
+                  />
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </nav>
